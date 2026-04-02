@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM SkyBud — B2B Wärmepumpe Montage</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.97);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+        h1 { text-align: center; color: #1a1a2e; margin-bottom: 8px; font-size: 2.4em; font-weight: 700; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 8px; font-size: 1.1em; }
+        .version { text-align: center; color: #94a3b8; margin-bottom: 30px; font-size: 0.9em; }
+
+        .funnel-container { overflow-x: auto; padding: 20px 0; }
+        .funnel { display: flex; flex-direction: column; gap: 30px; padding: 10px; }
+        .stage-section { display: flex; flex-direction: column; gap: 15px; }
+
+        .section-header { display: flex; align-items: center; gap: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .section-title { font-size: 1.2em; font-weight: bold; color: white; padding: 10px 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .section-deal { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .section-production { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+
+        .section-subtitle { color: #64748b; font-size: 0.95em; }
+        .section-description { background: #f8fafc; padding: 12px 16px; border-radius: 10px; font-size: 0.85em; color: #475569; border-left: 4px solid #11998e; margin-top: 5px; }
+
+        .stages-flow { display: flex; gap: 15px; overflow-x: auto; padding: 15px 5px; align-items: flex-start; }
+
+        .stage-card { background: white; border-radius: 12px; min-width: 320px; max-width: 350px; border: 2px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; flex-shrink: 0; }
+        .stage-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .stage-card.deal-card:hover { border-color: #f5576c; }
+        .stage-card.production-card:hover { border-color: #11998e; }
+
+        .card-header { padding: 12px 15px; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 12px; }
+        .deal-card .card-header { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .production-card .card-header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+
+        .card-id { background: rgba(255,255,255,0.25); color: white; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 0.9em; }
+        .card-title { color: white; font-weight: 600; font-size: 1em; }
+        .card-body { padding: 15px; }
+
+        .owner-section { margin-bottom: 12px; }
+        .owner-label { font-size: 0.75em; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .owner-name { font-weight: 600; color: #1e293b; font-size: 0.95em; }
+
+        .role-section { margin-bottom: 12px; padding: 10px; background: #f8fafc; border-radius: 8px; border-left: 3px solid; }
+        .role-section.role-b2b { border-left-color: #3b82f6; }
+        .role-section.role-engineer { border-left-color: #8b5cf6; }
+        .role-section.role-technar { border-left-color: #10b981; }
+
+        .role-title { font-size: 0.8em; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .role-title.role-b2b { color: #3b82f6; }
+        .role-title.role-engineer { color: #8b5cf6; }
+        .role-title.role-technar { color: #10b981; }
+
+        .role-actions { list-style: none; padding: 0; margin: 0; }
+        .role-actions li { font-size: 0.8em; color: #475569; padding: 3px 0; padding-left: 16px; position: relative; line-height: 1.4; }
+        .role-actions li::before { content: '•'; position: absolute; left: 4px; color: #94a3b8; }
+
+        .checklist-section { margin-top: 10px; padding: 10px; background: #f0fdf4; border-radius: 8px; border: 1px solid #86efac; }
+        .checklist-title { font-size: 0.75em; font-weight: 600; color: #15803d; margin-bottom: 6px; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+        .checklist-group-label { font-size: 0.72em; font-weight: 600; color: #6b7280; margin: 6px 0 3px 0; text-transform: uppercase; letter-spacing: 0.3px; }
+        .checklist-list { list-style: none; padding: 0; margin: 0; }
+        .checklist-list li { font-size: 0.78em; color: #374151; padding: 3px 0; padding-left: 22px; position: relative; line-height: 1.4; }
+        .checklist-list li::before { content: '☐'; position: absolute; left: 2px; color: #6b7280; font-size: 1em; }
+
+        .criteria-section { margin-top: 12px; padding: 10px; background: #fefce8; border-radius: 8px; border: 1px dashed #eab308; }
+        .criteria-title { font-size: 0.75em; font-weight: 600; color: #a16207; margin-bottom: 6px; text-transform: uppercase; }
+        .criteria-list { list-style: none; padding: 0; margin: 0; }
+        .criteria-list li { font-size: 0.78em; color: #713f12; padding: 2px 0; padding-left: 18px; position: relative; }
+        .criteria-list li::before { content: '✓'; position: absolute; left: 2px; color: #16a34a; font-weight: bold; }
+
+        .comment-section { margin-top: 10px; padding: 10px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 8px; border: 1px solid #f59e0b; }
+        .comment-title { font-size: 0.75em; font-weight: 600; color: #92400e; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+        .comment-text { font-size: 0.78em; color: #78350f; line-height: 1.4; }
+
+        .next-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 0.78em; color: #64748b; }
+        .next-section strong { color: #1e293b; }
+
+        .flow-arrow { display: flex; align-items: center; justify-content: center; color: #cbd5e0; font-size: 1.8em; padding: 0 5px; flex-shrink: 0; align-self: center; }
+
+        .transition-block { display: flex; align-items: center; justify-content: center; padding: 8px 20px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 10px; border: 2px dashed #f59e0b; flex-shrink: 0; align-self: center; }
+        .transition-text { font-size: 0.85em; color: #92400e; font-weight: bold; margin-right: 8px; }
+        .transition-icon { font-size: 1.3em; color: #f59e0b; }
+
+        .info-box { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 16px; padding: 25px; margin-top: 30px; display: flex; gap: 20px; justify-content: space-around; flex-wrap: wrap; border: 1px solid #e2e8f0; }
+        .info-item { text-align: center; padding: 15px 25px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .info-number { font-size: 2.2em; font-weight: bold; }
+        .info-number.deal-num { color: #f5576c; }
+        .info-number.prod-num { color: #11998e; }
+        .info-number.total-num { background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #38ef7d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .info-label { font-size: 0.85em; color: #64748b; margin-top: 5px; font-weight: 500; }
+
+        .legend { display: flex; gap: 25px; justify-content: center; margin-top: 25px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.9em; color: #475569; }
+        .legend-color { width: 18px; height: 18px; border-radius: 5px; }
+        .legend-deal { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .legend-production { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+
+        @media (max-width: 768px) { h1 { font-size: 1.6em; } .stage-card { min-width: 280px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔧 CRM SkyBud: B2B Wärmepumpe Montage</h1>
+    <p class="subtitle">Auftragsbestätigung → Montage → Abschluss | Полный цикл монтажа теплового насоса</p>
+    <p class="version">v1.0 — B2B Wärmepumpe Montage Funnel Playbook SKYBUD</p>
+
+    <div class="funnel-container">
+        <div class="funnel" id="funnel"></div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color legend-deal"></div><span>Сделка (C) — Commercial / Auftragsbestätigung</span></div>
+        <div class="legend-item"><div class="legend-color legend-production"></div><span>Производство (P) — Montage / Delivery</span></div>
+    </div>
+
+    <div class="info-box">
+        <div class="info-item"><div class="info-number deal-num">4</div><div class="info-label">Этапа СДЕЛКА (C)</div></div>
+        <div class="info-item"><div class="info-number prod-num">7</div><div class="info-label">Этапов ПРОИЗВОДСТВО (P)</div></div>
+        <div class="info-item"><div class="info-number total-num">11</div><div class="info-label">Всего этапов</div></div>
+    </div>
+</div>
+
+<script>
+const data = {
+    deal: {
+        title: "СТАДИЯ: СДЕЛКА — C",
+        subtitle: "Auftragsbestätigung",
+        sectionClass: "section-deal",
+        cardClass: "deal-card",
+        description: null,
+        stages: [
+            {
+                id: "C1", title: "Сделка создана", owner: "B2B-менеджер",
+                roles: [{
+                    name: "B2B-менеджер", class: "role-b2b",
+                    actions: [
+                        "создаёт сделку",
+                        "заполняет клиента",
+                        "добавляет объект",
+                        "добавляет фото",
+                        "указывает модель Wärmepumpe",
+                        "добавляет описание"
+                    ]
+                }],
+                checklist: [
+                    { items: [
+                        "Сделка создана",
+                        "Клиент заполнен",
+                        "Объект добавлен",
+                        "Фото / описание добавлены",
+                        "Модель указана"
+                    ]}
+                ],
+                criteria: ["есть полная заявка"],
+                next: "C2. Владелец без изменений."
+            },
+            {
+                id: "C2", title: "Заявка на монтаж (Auftragsbestätigung)", owner: "B2B-менеджер",
+                roles: [{
+                    name: "B2B-менеджер", class: "role-b2b",
+                    actions: [
+                        "формирует расчёт",
+                        "создаёт заявку на монтаж",
+                        "отправляет клиенту"
+                    ]
+                }],
+                checklist: [
+                    { items: [
+                        "Расчёт выполнен",
+                        "Заявка сформирована",
+                        "Отправлено клиенту"
+                    ]}
+                ],
+                criteria: ["клиент получил заявку"],
+                next: "C3. Владелец без изменений."
+            },
+            {
+                id: "C3", title: "Подтверждение + планирование монтажа", owner: "B2B-менеджер",
+                roles: [{
+                    name: "B2B-менеджер", class: "role-b2b",
+                    actions: [
+                        "получает подтверждение",
+                        "согласовывает условия",
+                        "определяет бригаду",
+                        "ставит монтаж в календарь",
+                        "уведомляет монтажника (WhatsApp): объект, даты, ответственность"
+                    ]
+                }],
+                checklist: [
+                    { items: [
+                        "Подтверждение получено",
+                        "Условия согласованы",
+                        "Бригада назначена",
+                        "Дата в календаре",
+                        "Монтажник уведомлён"
+                    ]}
+                ],
+                criteria: ["заявка подтверждена", "монтаж запланирован"],
+                next: "C4. Владелец без изменений."
+            },
+            {
+                id: "C4", title: "Счёт и аванс", owner: "B2B-менеджер",
+                roles: [{
+                    name: "B2B-менеджер", class: "role-b2b",
+                    actions: [
+                        "выставляет счёт",
+                        "контролирует оплату",
+                        "фиксирует аванс"
+                    ]
+                }],
+                checklist: [
+                    { items: [
+                        "Счёт выставлен",
+                        "Оплата получена",
+                        "Оплата зафиксирована",
+                        "Зафиксирована дата старта работ в CRM"
+                    ]}
+                ],
+                criteria: ["получен аванс"],
+                next: "Переход: СДЕЛКА → ПРОИЗВОДСТВО → P1. Владелец → Инженер-ассистент."
+            }
+        ],
+        transition: { text: "СДЕЛКА → ПРОИЗВОДСТВО", show: true }
+    },
+
+    production: {
+        title: "СТАДИЯ: ПРОИЗВОДСТВО — P",
+        subtitle: "Montage / Delivery",
+        sectionClass: "section-production",
+        cardClass: "production-card",
+        description: "Стадия описывает полный цикл выполнения монтажных работ после получения аванса: от подготовки материалов до финального закрытия и сбора отзыва.",
+        stages: [
+            {
+                id: "P1", title: "Подготовка к старту", owner: "Инженер-ассистент",
+                roles: [
+                    {
+                        name: "Инженер-ассистент", class: "role-engineer",
+                        actions: [
+                            "принимает задачу в работу",
+                            "формирует заявку на материалы",
+                            "выбирает поставщика",
+                            "отправляет заявку",
+                            "уведомляет технаря об отправке заявки поставщику",
+                            "ставит статус завершения"
+                        ]
+                    },
+                    {
+                        name: "Технар", class: "role-technar",
+                        actions: [
+                            "анализирует заявку",
+                            "определяет работы и материалы",
+                            "ставит задачи ассистенту"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Технар проанализировал заявку",
+                        "Материалы определены",
+                        "Заявка сформирована",
+                        "Поставщик выбран",
+                        "Заявка отправлена",
+                        "Технар уведомлён",
+                        "Статус установлен"
+                    ]}
+                ],
+                criteria: ["установлен статус / чек для автоматического перехода в P2"],
+                comment: "Системное действие: автоматический переход в P2 после установки статуса.",
+                next: "P2 (автоматический переход). Владелец → Технар."
+            },
+            {
+                id: "P2", title: "Монтажные работы", owner: "Технар",
+                roles: [
+                    {
+                        name: "Технар", class: "role-technar",
+                        actions: [
+                            "организует первый рабочий день на объекте",
+                            "управляет процессом монтажа",
+                            "отвечает за сроки и качество выполнения работ",
+                            "ведёт техническую коммуникацию на объекте с представителем заказчика"
+                        ]
+                    },
+                    {
+                        name: "Инженер-ассистент", class: "role-engineer",
+                        actions: [
+                            "контролирует соответствие выполнения техническому заданию",
+                            "контролирует трудозатраты и использование материалов (смотрит в CRM)",
+                            "принимает технические решения в случае отклонений от ТЗ"
+                        ]
+                    },
+                    {
+                        name: "B2B-менеджер", class: "role-b2b",
+                        actions: [
+                            "согласовывает с клиентом дополнительные работы",
+                            "оформляет коммерческие изменения"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Зафиксировал старт монтажных работ",
+                        "Если возникли дополнительные работы — зафиксировал их и сообщил менеджеру",
+                        "Зафиксировал завершение монтажных работ"
+                    ]}
+                ],
+                criteria: ["монтаж выполнен в полном объёме или зафиксирована необходимость дополнительных работ"],
+                next: "P3 или P4."
+            },
+            {
+                id: "P3", title: "Дополнительные работы", owner: "Технар (инициация)",
+                roles: [
+                    {
+                        name: "Технар", class: "role-technar",
+                        actions: [
+                            "выявляет дополнительные работы",
+                            "фиксирует фактические объёмы (фото, видео, схемы)"
+                        ]
+                    },
+                    {
+                        name: "Инженер-ассистент", class: "role-engineer",
+                        actions: [
+                            "выполняет перерасчёт стоимости",
+                            "документирует изменения технических решений",
+                            "корректирует техническую часть проекта"
+                        ]
+                    },
+                    {
+                        name: "B2B-менеджер", class: "role-b2b",
+                        actions: [
+                            "готовит дополнительное соглашение и счёт",
+                            "согласовывает дополнительные работы с клиентом",
+                            "контролирует оплату"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Зафиксировал необходимость дополнительных работ на объекте",
+                        "Добавил описание и материалы (фото / комментарии) по дополнительным работам",
+                        "Передал информацию инженеру для технического анализа",
+                        "Инженер подтвердил необходимость выполнения дополнительных работ",
+                        "Поставил задачу на подготовку нового расчёта / коммерческого предложения",
+                        "Зафиксировал решение о создании новой сделки на стадии расчёта C5"
+                    ]}
+                ],
+                criteria: ["дополнительные работы зафиксированы", "условия согласованы", "оплата получена или принято решение о дальнейших действиях"],
+                next: "P2 или P4."
+            },
+            {
+                id: "P4", title: "Работы завершены (техническая)", owner: "Технар",
+                roles: [
+                    {
+                        name: "Технар", class: "role-technar",
+                        actions: [
+                            "проверяет качество выполненных работ",
+                            "проводит пусконаладку",
+                            "готовит объект к сдаче клиенту",
+                            "передаёт выполненные работы технадзору заказчика"
+                        ]
+                    },
+                    {
+                        name: "Инженер-ассистент", class: "role-engineer",
+                        actions: [
+                            "выполняет сравнение план/факт",
+                            "определяет финальную себестоимость",
+                            "анализирует маржу",
+                            "готовит исполнительные схемы, документацию",
+                            "формирует фото скрытых работ",
+                            "готовит гарантийные талоны"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Проверил качество выполненных работ на объекте",
+                        "Выполнил пусконаладку систем",
+                        "Зафиксировал завершение монтажных работ",
+                        "Подтвердил техническую готовность объекта к сдаче"
+                    ]},
+                    { label: "Инженер-ассистент", items: [
+                        "Зафиксировал фото выполненных работ",
+                        "Подготовил исполнительную документацию по объекту",
+                        "Подготовил гарантийные документы для клиента",
+                        "Зафиксировал финальную себестоимость проекта",
+                        "Выполнил анализ план / факт по проекту"
+                    ]}
+                ],
+                criteria: ["все работы выполнены", "системы запущены", "объект технически готов к сдаче", "объект технически выполнен и принят заказчиком", "готовы все исполнительные схемы, документация"],
+                next: "P5. Владелец → B2B-менеджер."
+            },
+            {
+                id: "P5", title: "Сдача клиенту / документация", owner: "B2B-менеджер",
+                roles: [
+                    {
+                        name: "B2B-менеджер", class: "role-b2b",
+                        actions: [
+                            "организует процесс сдачи объекта",
+                            "координирует приёмку работ клиентом",
+                            "передаёт клиенту пакет документации",
+                            "контролирует остаточный платёж"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Согласовал с клиентом дату сдачи объекта",
+                        "Провёл сдачу объекта клиенту",
+                        "Передал клиенту пакет технической и гарантийной документации",
+                        "Зафиксировал принятие выполненных работ клиентом",
+                        "Поставил задачу на контроль финального платежа"
+                    ]}
+                ],
+                criteria: ["объект передан клиенту", "документация передана", "клиент принял работы"],
+                next: "P6. Владелец без изменений."
+            },
+            {
+                id: "P6", title: "Финальная оплата", owner: "B2B-менеджер",
+                roles: [{
+                    name: "B2B-менеджер", class: "role-b2b",
+                    actions: [
+                        "контролирует поступление финального платежа",
+                        "напоминает клиенту об оплате при необходимости",
+                        "фиксирует поступление 100% оплаты в CRM"
+                    ]
+                }],
+                checklist: [
+                    { items: [
+                        "Проверил выставление финального счёта клиенту",
+                        "Проконтролировал поступление финального платежа",
+                        "Если оплата не поступила — поставил задачу на напоминание клиенту",
+                        "Зафиксировал получение 100% оплаты по проекту в CRM"
+                    ]}
+                ],
+                criteria: ["получено 100% оплаты"],
+                next: "P7. Владелец без изменений."
+            },
+            {
+                id: "P7", title: "Закрытие сделки и отзыв", owner: "B2B-менеджер",
+                roles: [
+                    {
+                        name: "B2B-менеджер", class: "role-b2b",
+                        actions: [
+                            "собирает отзыв клиента",
+                            "фиксирует рекомендации и комментарии клиента",
+                            "финально закрывает сделку в CRM"
+                        ]
+                    }
+                ],
+                checklist: [
+                    { items: [
+                        "Запросил отзыв у клиента",
+                        "Зафиксировал отзыв / рекомендацию клиента в CRM",
+                        "Зафиксировал комментарии клиента по выполненному проекту",
+                        "Закрыл сделку в CRM",
+                        "Передал технические выводы инженеру для внесения в базу знаний"
+                    ]}
+                ],
+                criteria: ["сделка закрыта", "отзыв зафиксирован", "технические уроки внесены"],
+                next: "✓ Успешно завершено."
+            }
+        ],
+        transition: { text: "ПРОИЗВОДСТВО → ЗАВЕРШЕНО", show: true }
+    }
+};
+
+function renderFunnel() {
+    const funnelEl = document.getElementById('funnel');
+    funnelEl.innerHTML = '';
+    ['deal', 'production'].forEach(key => {
+        funnelEl.appendChild(createStageSection(data[key]));
+    });
+}
+
+function createStageSection(stageData) {
+    const section = document.createElement('div');
+    section.className = 'stage-section';
+
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    const title = document.createElement('div');
+    title.className = `section-title ${stageData.sectionClass}`;
+    title.textContent = stageData.title;
+    header.appendChild(title);
+    const subtitle = document.createElement('div');
+    subtitle.className = 'section-subtitle';
+    subtitle.textContent = stageData.subtitle;
+    header.appendChild(subtitle);
+    section.appendChild(header);
+
+    if (stageData.description) {
+        const desc = document.createElement('div');
+        desc.className = 'section-description';
+        desc.textContent = stageData.description;
+        section.appendChild(desc);
+    }
+
+    const flow = document.createElement('div');
+    flow.className = 'stages-flow';
+
+    stageData.stages.forEach((stage, idx) => {
+        flow.appendChild(createStageCard(stage, stageData.cardClass));
+        if (idx < stageData.stages.length - 1) {
+            const arrow = document.createElement('div');
+            arrow.className = 'flow-arrow';
+            arrow.textContent = '→';
+            flow.appendChild(arrow);
+        }
+    });
+
+    if (stageData.transition && stageData.transition.show) {
+        const transition = document.createElement('div');
+        transition.className = 'transition-block';
+        transition.innerHTML = `<span class="transition-text">${stageData.transition.text}</span><span class="transition-icon">⟹</span>`;
+        flow.appendChild(transition);
+    }
+
+    section.appendChild(flow);
+    return section;
+}
+
+function createStageCard(stage, cardClass) {
+    const card = document.createElement('div');
+    card.className = `stage-card ${cardClass}`;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'card-header';
+    const id = document.createElement('div');
+    id.className = 'card-id';
+    id.textContent = stage.id;
+    header.appendChild(id);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'card-title';
+    titleEl.textContent = stage.title;
+    header.appendChild(titleEl);
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    // Owner
+    const ownerSection = document.createElement('div');
+    ownerSection.className = 'owner-section';
+    const ownerLabel = document.createElement('div');
+    ownerLabel.className = 'owner-label';
+    ownerLabel.textContent = 'Ответственный:';
+    ownerSection.appendChild(ownerLabel);
+    const ownerName = document.createElement('div');
+    ownerName.className = 'owner-name';
+    ownerName.textContent = stage.owner;
+    ownerSection.appendChild(ownerName);
+    body.appendChild(ownerSection);
+
+    // Roles
+    if (stage.roles && stage.roles.length > 0) {
+        stage.roles.forEach(role => {
+            const roleSection = document.createElement('div');
+            roleSection.className = `role-section ${role.class}`;
+            const roleTitle = document.createElement('div');
+            roleTitle.className = `role-title ${role.class}`;
+            roleTitle.textContent = role.name + ':';
+            roleSection.appendChild(roleTitle);
+
+            const actionsList = document.createElement('ul');
+            actionsList.className = 'role-actions';
+            role.actions.forEach(action => {
+                const li = document.createElement('li');
+                li.textContent = action;
+                actionsList.appendChild(li);
+            });
+            roleSection.appendChild(actionsList);
+            body.appendChild(roleSection);
+        });
+    }
+
+    // Checklist
+    if (stage.checklist && stage.checklist.length > 0) {
+        const clSection = document.createElement('div');
+        clSection.className = 'checklist-section';
+        const clTitle = document.createElement('div');
+        clTitle.className = 'checklist-title';
+        clTitle.innerHTML = '☑️ CRM Чек-лист:';
+        clSection.appendChild(clTitle);
+
+        stage.checklist.forEach(group => {
+            if (group.label) {
+                const groupLabel = document.createElement('div');
+                groupLabel.className = 'checklist-group-label';
+                groupLabel.textContent = group.label;
+                clSection.appendChild(groupLabel);
+            }
+            const clList = document.createElement('ul');
+            clList.className = 'checklist-list';
+            group.items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                clList.appendChild(li);
+            });
+            clSection.appendChild(clList);
+        });
+        body.appendChild(clSection);
+    }
+
+    // Criteria
+    const criteriaSection = document.createElement('div');
+    criteriaSection.className = 'criteria-section';
+    const criteriaTitle = document.createElement('div');
+    criteriaTitle.className = 'criteria-title';
+    criteriaTitle.textContent = 'Критерий завершения:';
+    criteriaSection.appendChild(criteriaTitle);
+    const criteriaList = document.createElement('ul');
+    criteriaList.className = 'criteria-list';
+    stage.criteria.forEach(criterion => {
+        const li = document.createElement('li');
+        li.textContent = criterion;
+        criteriaList.appendChild(li);
+    });
+    criteriaSection.appendChild(criteriaList);
+    body.appendChild(criteriaSection);
+
+    // Comment
+    if (stage.comment) {
+        const commentSection = document.createElement('div');
+        commentSection.className = 'comment-section';
+        const commentTitle = document.createElement('div');
+        commentTitle.className = 'comment-title';
+        commentTitle.innerHTML = '💡 Комментарий:';
+        commentSection.appendChild(commentTitle);
+        const commentText = document.createElement('div');
+        commentText.className = 'comment-text';
+        commentText.textContent = stage.comment;
+        commentSection.appendChild(commentText);
+        body.appendChild(commentSection);
+    }
+
+    // Next
+    const nextSection = document.createElement('div');
+    nextSection.className = 'next-section';
+    nextSection.innerHTML = `<strong>Далее:</strong> ${stage.next}`;
+    body.appendChild(nextSection);
+
+    card.appendChild(body);
+    return card;
+}
+
+renderFunnel();
+</script>
+</body>
+</html>
